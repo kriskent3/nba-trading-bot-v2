@@ -103,7 +103,8 @@ class KalshiClient:
         raw_dollars = market.get(dollars_key)
         if raw_dollars is not None and str(raw_dollars).strip() != "":
             try:
-                return int(round(float(raw_dollars) * 100))
+                val = float(raw_dollars) * 100
+                return int(val + 0.5) if val >= 0 else int(val - 0.5)
             except (TypeError, ValueError):
                 pass
         legacy = market.get(legacy_key)
@@ -114,8 +115,9 @@ class KalshiClient:
         except (TypeError, ValueError):
             return 0
         if 0 < value <= 1:
-            return int(round(value * 100))
-        return int(round(value))
+            val = value * 100
+            return int(val + 0.5) if val >= 0 else int(val - 0.5)
+        return int(value + 0.5) if value >= 0 else int(value - 0.5)
 
     @classmethod
     def _normalize_market(cls, market: dict) -> dict:
