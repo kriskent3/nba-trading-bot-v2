@@ -72,3 +72,38 @@ def test_get_account_value_large_data():
     client = MockClient(mock_mode=True)
     # 100.00 + 500.00 = 600.0
     assert client.get_account_value() == 600.0
+
+def test_quote_field_to_cents_string_dollars():
+    market = {"yes_bid_dollars": "0.42"}
+    assert KalshiClient._quote_field_to_cents(market, "yes_bid_dollars", "yes_bid") == 42
+
+def test_quote_field_to_cents_float_dollars():
+    market = {"yes_bid_dollars": 0.42}
+    assert KalshiClient._quote_field_to_cents(market, "yes_bid_dollars", "yes_bid") == 42
+
+def test_quote_field_to_cents_legacy_cents():
+    market = {"yes_bid": 42}
+    assert KalshiClient._quote_field_to_cents(market, "yes_bid_dollars", "yes_bid") == 42
+
+def test_quote_field_to_cents_legacy_float_dollars():
+    market = {"yes_bid": 0.42}
+    assert KalshiClient._quote_field_to_cents(market, "yes_bid_dollars", "yes_bid") == 42
+
+def test_quote_field_to_cents_missing_keys():
+    market = {}
+    assert KalshiClient._quote_field_to_cents(market, "yes_bid_dollars", "yes_bid") == 0
+
+def test_quote_field_to_cents_empty_string():
+    market = {"yes_bid_dollars": "", "yes_bid": 50}
+    # Should fall back to legacy
+    assert KalshiClient._quote_field_to_cents(market, "yes_bid_dollars", "yes_bid") == 50
+
+def test_quote_field_to_cents_malformed_string():
+    market = {"yes_bid_dollars": "abc", "yes_bid": 50}
+    # Should fall back to legacy
+    assert KalshiClient._quote_field_to_cents(market, "yes_bid_dollars", "yes_bid") == 50
+
+def test_quote_field_to_cents_rounding():
+    # Test rounding behavior (Round Half Up)
+    assert KalshiClient._quote_field_to_cents({"d": "0.425"}, "d", "l") == 43
+    assert KalshiClient._quote_field_to_cents({"d": "0.435"}, "d", "l") == 44
