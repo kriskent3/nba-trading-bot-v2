@@ -1,0 +1,78 @@
+{
+  "payload_metadata": {
+    "version": "1.1.0",
+    "timestamp_utc": "2026-05-17T21:00:00Z",
+    "source_id": "NSI_ORACLE_ALPHA_01",
+    "execution_priority": "HIGH"
+  },
+  "market_context": {
+    "ticker": "KXNBA-26MAY17LALBOS-LAL-SPREAD-8",
+    "market_type": "SPREAD",
+    "current_price": 52,
+    "market_liquidity": {
+      "bid_depth_usd": 100.0,
+      "ask_depth_usd": 120.0,
+      "spread_bps": 150
+    }
+  },
+  "intelligence_signal": {
+    "core_prediction": {
+      "ai_prob": 0.58,
+      "conviction_score": 0.72,
+      "edge_over_market": 0.06
+    },
+    "ensemble_breakdown": {
+      "statistical_observer_prob": 0.55,
+      "contextual_transformer_prob": null,
+      "momentum_observer_prob": null
+    },
+    "contextual_signals": []
+  },
+  "execution_directive": {
+    "action": "BUY",
+    "target_stake_usd": 12.5,
+    "max_slippage_bps": 800,
+    "entry_mode": "LIMIT",
+    "risk_mitigation": {
+      "stop_loss_logic": "none_v0",
+      "safety_flag": "PROCEED"
+    }
+  },
+  "contract": {
+    "event_id": "26MAY17LALBOS",
+    "series_ticker": "KXNBA",
+    "side": "YES",
+    "strike": 8.0,
+    "settlement_rule": "spread_home"
+  },
+  "timing": {
+    "game_start_utc": "2026-05-17T23:00:00Z",
+    "time_to_expiry_sec": 7200,
+    "quote_as_of_utc": "2026-05-17T21:00:00Z",
+    "payload_ttl_sec": 120
+  },
+  "pricing": {
+    "market_implied_prob": 0.52,
+    "fair_prob": 0.58,
+    "edge_net_fees": 0.04,
+    "fee_bps": 200,
+    "reference_lines": []
+  },
+  "uncertainty": {
+    "prob_std": 0.04,
+    "calibration_version": "none_v0"
+  },
+  "lineage": {
+    "payload_id": "00000000-0000-4000-8000-000000000001",
+    "correlation_id": null,
+    "model_versions": {
+      "stat": "nba_spread_model.json",
+      "ctx": "none"
+    },
+    "feature_as_of_utc": "2026-05-17T20:55:00Z"
+  },
+  "portfolio_context": {
+    "open_exposure_usd": 0.0,
+    "event_cap_remaining_usd": null
+  }
+}

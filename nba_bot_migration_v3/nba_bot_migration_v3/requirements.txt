@@ -1,0 +1,8 @@
+pandas
+requests
+scipy
+cryptography
+python-dotenv
+numpy
+pytz
+xgboost>=2.0.0
