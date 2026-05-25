@@ -6,7 +6,7 @@ from nba_hybrid_master import KalshiClient
 def get_recent_fills():
     client = KalshiClient()
     headers = client._get_headers('GET', '/portfolio/fills')
-    resp = requests.get(client.base_url + '/portfolio/fills', headers=headers, params={'limit': 100})
+    resp = requests.get(client.base_url + '/portfolio/fills', headers=headers, params={'limit': 100}, timeout=15)
     if resp.status_code != 200:
         return []
     return resp.json().get('fills', [])

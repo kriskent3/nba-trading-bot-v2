@@ -17,7 +17,7 @@ def main():
             
         print("Briefing generated successfully. Sending to Discord...")
         
-        response = requests.post(WEBHOOK_URL, json={"content": briefing_output})
+        response = requests.post(WEBHOOK_URL, json={"content": briefing_output}, timeout=15)
         
         if response.status_code == 204 or response.status_code == 200:
             print("Successfully delivered to Discord.")

@@ -84,7 +84,7 @@ def fetch_kalshi_balance() -> float:
             "Content-Type"            : "application/json",
         }
 
-        resp = _requests.get(f"{base_url}{path}", headers=headers, timeout=10)
+        resp = _requests.get(f"{base_url}{path}", headers=headers, timeout=15)
         resp.raise_for_status()
         data = resp.json()
 

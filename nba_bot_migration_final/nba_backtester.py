@@ -20,7 +20,7 @@ def define_eras(row):
 
 def run_upgraded_backtest():
     print("Downloading historical data for Upgraded Backtest...")
-    response = requests.get(DATA_URL)
+    response = requests.get(DATA_URL, timeout=15)
     df = pd.read_csv(io.StringIO(response.text))
     df['GAME_DATE'] = pd.to_datetime(df['GAME_DATE'])
     df = df.sort_values(by=['TEAM_ABBREVIATION', 'GAME_DATE'])

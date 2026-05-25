@@ -94,7 +94,7 @@ class _KalshiSync:
         path = "/portfolio/balance"
         headers = self._hdrs("GET", path)
         try:
-            response = requests.get(f"{self.base}{path}", headers=headers)
+            response = requests.get(f"{self.base}{path}", headers=headers, timeout=15)
             return response.json()
         except:
             return {"balance": 0}
@@ -106,9 +106,7 @@ class _KalshiSync:
             p = {"limit": 1000}
             if cursor:
                 p["cursor"] = cursor
-            r = requests.get(f"{self.base}{path}",
-                             headers=self._hdrs("GET", path),
-                             params=p, timeout=15)
+            r = requests.get(f"{self.base}{path}", headers=self._hdrs("GET", path), params=p, timeout=15)
             r.raise_for_status()
             data  = r.json()
             batch = data.get("settlements", [])
