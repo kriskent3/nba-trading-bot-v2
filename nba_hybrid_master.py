@@ -1,6 +1,7 @@
 import requests
 import json
 import time
+import sys
 import os
 import math
 import pytz
@@ -61,7 +62,7 @@ def is_event_today(ticker):
     try:
         event_date = datetime.strptime(date_str, "%y%b%d").date()
         return event_date == datetime.now(CENTRAL_TZ).date()
-    except: return False
+    except Exception: return False
 
 def log_to_segregated_ledger(ticker, bet_type, status, reasoning, entry_odds, price, stake, ev, current_balance=0.0):
     import re
@@ -137,7 +138,7 @@ def prune_memory(memory):
             try:
                 if (now - datetime.strptime(match.group(1), "%y%b%d").date()).days > 2:
                     keys_to_delete.append(key)
-            except: pass
+            except Exception: pass
     for k in keys_to_delete: del memory[k]
     if keys_to_delete: save_memory(memory)
     return memory
@@ -166,14 +167,18 @@ MAX_SPREADS_PER_GAME = 3
 
 def send_discord_alert(message):
     if not DISCORD_WEBHOOK_URL: return
-    try: requests.post(DISCORD_WEBHOOK_URL, json={"content": message})
-    except: pass
+    try:
+        requests.post(DISCORD_WEBHOOK_URL, json={"content": message})
+    except requests.exceptions.RequestException as e:
+        print(f"Error sending Discord alert: {e}", file=sys.stderr)
+    except Exception as e:
+        print(f"Unexpected error sending Discord alert: {e}", file=sys.stderr)
 
 def load_memory():
     if os.path.exists(MEMORY_FILE):
         try:
             with open(MEMORY_FILE, 'r') as f: return json.load(f)
-        except: pass
+        except Exception: pass
     return {}
 
 def save_memory(memory_data):
@@ -205,7 +210,7 @@ def sync_memory_with_broker(kalshi, memory_data):
                 if eid not in memory_data: memory_data[eid] = []
                 if ticker not in memory_data[eid]: memory_data[eid].append(ticker)
         save_memory(memory_data)
-    except: pass
+    except Exception: pass
     return memory_data
 
 def get_aligned_sleep():
