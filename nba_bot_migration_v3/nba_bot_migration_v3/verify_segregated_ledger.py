@@ -35,10 +35,10 @@ def run_simulation():
 
     # Manual implementation of log_to_segregated_ledger for the simulation
     # (Normally this would be imported from nba_hybrid_master)
-    from nba_hybrid_master import log_to_segregated_ledger, CENTRAL_TZ
+    from nba_hybrid_master import log_to_segregated_ledger, TradeLogEntry, CENTRAL_TZ
 
     try:
-        log_to_segregated_ledger(
+        entry = TradeLogEntry(
             ticker=mock_trade['ticker'],
             bet_type=mock_trade['bet_type'],
             status=mock_trade['status'],
@@ -48,6 +48,7 @@ def run_simulation():
             stake=mock_trade['stake'],
             ev=mock_trade['ev']
         )
+        log_to_segregated_ledger(entry)
         print("✅ Simulation: Log call successful.")
     except Exception as e:
         print(f"❌ Simulation: Log call failed with error: {e}")

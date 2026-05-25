@@ -11,6 +11,7 @@ sys.path.append(r'C:\Users\krisk\Desktop\NBA_BOT_FINAL\NBA_BOT_FOR_TRANSFER')
 
 from nba_hybrid_master import (
     log_to_segregated_ledger, 
+    TradeLogEntry,
     execute_hybrid_strategy,
     CENTRAL_TZ
 )
@@ -56,7 +57,7 @@ async def run_test_cycle():
             profit = count * (1.0 - price)
             new_balance = test_balance + profit
             
-            log_to_segregated_ledger(
+            entry = TradeLogEntry(
                 ticker=gold_game['ticker'],
                 bet_type=gold_game['type'],
                 status=status,
@@ -67,6 +68,7 @@ async def run_test_cycle():
                 ev=ev,
                 current_balance=test_balance
             )
+            log_to_segregated_ledger(entry)
             print(f"[TEST] New Running Balance: ${new_balance:.2f}")
 
     except Exception as e:

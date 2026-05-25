@@ -6,6 +6,7 @@ import math
 import pytz
 import csv
 import re
+from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from dotenv import load_dotenv
 
@@ -54,6 +55,18 @@ def get_event_id(ticker):
     parts = ticker.split('-')
     return parts[1] if len(parts) >= 2 else "UNKNOWN"
 
+@dataclass
+class TradeLogEntry:
+    ticker: str
+    bet_type: str
+    status: str
+    reasoning: str
+    entry_odds: float
+    price: float
+    stake: float
+    ev: float
+    current_balance: float = 0.0
+
 def is_event_today(ticker):
     parts = ticker.split('-')
     if len(parts) < 2: return False
@@ -63,22 +76,17 @@ def is_event_today(ticker):
         return event_date == datetime.now(CENTRAL_TZ).date()
     except: return False
 
-def log_to_segregated_ledger(ticker, bet_type, status, reasoning, entry_odds, price, stake, ev, current_balance=0.0):
-    import re
-    import os
-    import csv
-    from datetime import datetime
-    
+def log_to_segregated_ledger(entry: TradeLogEntry):
     timestamp = datetime.now(CENTRAL_TZ).strftime("%Y-%m-%d %I:%M:%S %p")
     point_diff = 'N/A'
-    if 'SPREAD' in bet_type:
-        match = re.search(r'-(\d+)$', ticker)
+    if 'SPREAD' in entry.bet_type:
+        match = re.search(r'-(\d+)$', entry.ticker)
         if match: point_diff = match.group(1)
             
     row = [
-        timestamp, ticker, bet_type, status, point_diff, reasoning,
-        f"{entry_odds:.2f}", f"{price:.2f}", f"{stake:.2f}", f"{ev:.4f}",
-        f"{current_balance:.2f}", "0.00", "0.00"
+        timestamp, entry.ticker, entry.bet_type, entry.status, point_diff, entry.reasoning,
+        f"{entry.entry_odds:.2f}", f"{entry.price:.2f}", f"{entry.stake:.2f}", f"{entry.ev:.4f}",
+        f"{entry.current_balance:.2f}", "0.00", "0.00"
     ]
     
     file_exists = os.path.isfile(SEGREGATED_LEDGER_FILE)
@@ -87,7 +95,7 @@ def log_to_segregated_ledger(ticker, bet_type, status, reasoning, entry_odds, pr
         if not file_exists:
             writer.writerow(["Timestamp", "Ticker", "Bet_Type", "Status", "Point_Diff", "Reasoning", "Entry_Odds", "Price", "Stake", "EV", "Prior_Account_Value", "Post_Account_Value", "Account_Delta"])
         writer.writerow(row)
-    print(f"[SEGREGATED LEDGER] Logged {status} trade -> {SEGREGATED_LEDGER_FILE}")
+    print(f"[SEGREGATED LEDGER] Logged {entry.status} trade -> {SEGREGATED_LEDGER_FILE}")
 
 def log_to_ledger(ticker, engine_type, ev, price, stake):
     timestamp = datetime.now(CENTRAL_TZ).strftime("%Y-%m-%d %I:%M:%S %p")
