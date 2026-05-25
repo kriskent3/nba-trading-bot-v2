@@ -2,7 +2,7 @@
 REM One paper scan cycle: set env and run master (Ctrl+C after first scan completes).
 set PY311=C:\Users\krisk\AppData\Local\Programs\Python\Python311\python.exe
 cd /d "%~dp0.."
-set KALSHI_PRIVATE_KEY_PATH=C:\Users\krisk\Desktop\kalshi_private_key.txt
+REM set KALSHI_PRIVATE_KEY_PATH=path\to\your\kalshi_private.key
 set KALSHI_ENVIRONMENT=live
 set NSI_MOCK_MODE=0
 set NSI_PAPER_MODE=1

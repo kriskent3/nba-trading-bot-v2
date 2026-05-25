@@ -22,35 +22,34 @@ class KalshiClient:
             self.base_url = "https://api.elections.kalshi.com/trade-api/v2"
         
         self.key_id = os.getenv("KALSHI_KEY_ID")
-        
-        # Resolve private key path
-        desktop_key = r"C:\Users\krisk\Desktop\kalshi_private_key.txt"
-        repo_key = os.path.join(_BOT_DIR, "kalshi_private.key")
-        env_key = os.getenv("KALSHI_PRIVATE_KEY_PATH")
-        
-        if env_key and os.path.exists(env_key):
-            self.private_key_path = env_key
-        elif os.path.exists(desktop_key):
-            self.private_key_path = desktop_key
-        else:
-            self.private_key_path = repo_key
+        self.private_key_path = os.getenv("KALSHI_PRIVATE_KEY_PATH")
+        self.private_key_content = os.getenv("KALSHI_PRIVATE_KEY")
         
         # 1. Determine intent
         if mock_mode is not None:
             self.mock_mode = mock_mode
         else:
-            # Default intent: try live, fallback to mock
+            # Default intent: live (fails if credentials missing)
             self.mock_mode = False 
         
         # 2. Attempt real authentication if not forced into mock mode
         if not self.mock_mode:
             if not self.key_id:
-                print("[FATAL] KALSHI_KEY_ID not found in .env file. Forcing MOCK mode.")
-                self.mock_mode = True
-            elif not os.path.exists(self.private_key_path):
-                print(f"[WARNING] Kalshi key not found at {self.private_key_path}. Forcing MOCK mode.")
-                self.mock_mode = True
-            else:
+                raise ValueError("KALSHI_KEY_ID not found. Authentication required.")
+
+            if self.private_key_content:
+                try:
+                    # Clean up common environment variable noise (escaped newlines)
+                    key_data = self.private_key_content.replace("\\n", "\n").encode('utf-8')
+                    self.private_key = serialization.load_pem_private_key(
+                        key_data,
+                        password=None
+                    )
+                except Exception as e:
+                    raise RuntimeError(f"Failed to load private key from KALSHI_PRIVATE_KEY content: {e}")
+            elif self.private_key_path:
+                if not os.path.exists(self.private_key_path):
+                    raise FileNotFoundError(f"Kalshi key not found at path: {self.private_key_path}")
                 try:
                     with open(self.private_key_path, "rb") as key_file:
                         self.private_key = serialization.load_pem_private_key(
@@ -58,13 +57,13 @@ class KalshiClient:
                             password=None
                         )
                 except Exception as e:
-                    print(f"[ERROR] Failed to load private key: {e}. Forcing MOCK mode.")
-                    self.mock_mode = True
+                    raise RuntimeError(f"Failed to load private key from file {self.private_key_path}: {e}")
+            else:
+                raise ValueError("No Kalshi private key provided (use KALSHI_PRIVATE_KEY or KALSHI_PRIVATE_KEY_PATH).")
         
         # 3. Ensure private_key is ALWAYS present to avoid AttributeError, even in mock mode
         if not self.mock_mode and not hasattr(self, 'private_key'):
-             print("[FATAL] Critical error: Mock mode is False but private_key was not loaded.")
-             self.mock_mode = True
+             raise RuntimeError("Critical error: Mock mode is False but private_key was not loaded.")
         
         if self.mock_mode:
             self.private_key = type('MockKey', (), {'sign': lambda self, m, p, h: b'mock_sig'})()
