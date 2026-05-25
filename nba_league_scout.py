@@ -14,35 +14,39 @@ def analyze_league_predictability(df):
     print("\n--- LEAGUE-WIDE SCOUTING REPORT ---")
     
     # 1. Basic Cleaning
+    df = df.copy()
     df['IS_HOME'] = df['MATCHUP'].str.contains('vs.')
     
     # 2. Group by Team and Location to find the "Edges"
-    team_stats = []
+    df['IS_WIN'] = (df['WL'] == 'W').astype(float)
     
+    # Group and calculate mean win rate per team and location
+    grouped = df.groupby(['TEAM_NAME', 'IS_HOME'], observed=False)['IS_WIN'].mean() * 100
+
+    # Reshape to have Home/Away as columns
+    stats = grouped.unstack(level='IS_HOME', fill_value=0.0)
+
+    # Rename columns and ensure both Home and Away columns exist
+    stats = stats.rename(columns={True: 'Home_Win_Rate', False: 'Away_Win_Rate'})
+    if 'Home_Win_Rate' not in stats.columns:
+        stats['Home_Win_Rate'] = 0.0
+    if 'Away_Win_Rate' not in stats.columns:
+        stats['Away_Win_Rate'] = 0.0
+    stats.columns.name = None
+    
+    # Calculate additional metrics
+    stats['Home_Advantage'] = stats['Home_Win_Rate'] - stats['Away_Win_Rate']
+    stats['Confidence_Score'] = stats['Home_Win_Rate']
+
+    # Maintain original team order before sorting
     all_teams = df['TEAM_NAME'].unique()
+    stats = stats.reindex(all_teams)
+    stats.index.name = 'Team'
+    stats = stats.reset_index()
     
-    for team in all_teams:
-        team_df = df[df['TEAM_NAME'] == team]
-        
-        # Calculate Home Win Rate
-        home_games = team_df[team_df['IS_HOME'] == True]
-        home_wr = (len(home_games[home_games['WL'] == 'W']) / len(home_games)) * 100 if len(home_games) > 0 else 0
-        
-        # Calculate Away Win Rate
-        away_games = team_df[team_df['IS_HOME'] == False]
-        away_wr = (len(away_games[away_games['WL'] == 'W']) / len(away_games)) * 100 if len(away_games) > 0 else 0
-        
-        # Calculate "Predictability" (How much better/worse they are at home than the league average)
-        # Higher Home Win Rate = More predictable for our bot.
-        team_stats.append({
-            "Team": team,
-            "Home_Win_Rate": home_wr,
-            "Away_Win_Rate": away_wr,
-            "Home_Advantage": home_wr - away_wr,
-            "Confidence_Score": home_wr # Initial metric for our RL Bot
-        })
-    
-    return pd.DataFrame(team_stats).sort_values(by="Home_Win_Rate", ascending=False)
+    # Return structured report sorted by Home Win Rate
+    report = stats[['Team', 'Home_Win_Rate', 'Away_Win_Rate', 'Home_Advantage', 'Confidence_Score']]
+    return report.sort_values(by="Home_Win_Rate", ascending=False)
 
 if __name__ == "__main__":
     df = get_league_data()
