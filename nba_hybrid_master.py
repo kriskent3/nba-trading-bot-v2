@@ -166,7 +166,7 @@ MAX_SPREADS_PER_GAME = 3
 
 def send_discord_alert(message):
     if not DISCORD_WEBHOOK_URL: return
-    try: requests.post(DISCORD_WEBHOOK_URL, json={"content": message})
+    try: requests.post(DISCORD_WEBHOOK_URL, json={"content": message}, timeout=15)
     except: pass
 
 def load_memory():

@@ -36,7 +36,7 @@ RESULTS_URL = "https://raw.githubusercontent.com/NocturneBear/NBA-Data-2010-2024
 def load_data():
     sharp_df = pd.read_csv(SBR_FILE)
     sharp_df['DATE'] = pd.to_datetime(sharp_df['DATE'])
-    res = requests.get(RESULTS_URL)
+    res = requests.get(RESULTS_URL, timeout=15)
     results_df = pd.read_csv(io.StringIO(res.text))
     results_df['GAME_DATE'] = pd.to_datetime(results_df['GAME_DATE'])
     results_df['YEAR_INT'] = results_df['SEASON_YEAR'].str.split('-').str[0].astype(int)

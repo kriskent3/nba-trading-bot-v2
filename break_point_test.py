@@ -67,7 +67,7 @@ def run_stress_test(test_df, train_df, fee_pct, slippage_pct):
 
 def main():
     print("Downloading data for BREAKING POINT test...")
-    response = requests.get(DATA_URL)
+    response = requests.get(DATA_URL, timeout=15)
     df = pd.read_csv(io.StringIO(response.text))
     df['GAME_DATE'] = pd.to_datetime(df['GAME_DATE'])
     df = df.sort_values(by=['TEAM_ABBREVIATION', 'GAME_DATE'])

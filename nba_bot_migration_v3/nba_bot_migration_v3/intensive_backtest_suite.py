@@ -129,7 +129,7 @@ def run_strategy(test_df, train_df, mode="ML", target_spread=0):
 
 def main():
     print("Downloading historical data for INTENSIVE AUDIT...")
-    response = requests.get(DATA_URL)
+    response = requests.get(DATA_URL, timeout=15)
     df = pd.read_csv(io.StringIO(response.text))
     df['GAME_DATE'] = pd.to_datetime(df['GAME_DATE'])
     df = df.sort_values(by=['TEAM_ABBREVIATION', 'GAME_DATE'])

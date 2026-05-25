@@ -94,7 +94,7 @@ class _KalshiSync:
         path = "/portfolio/balance"
         headers = self._hdrs("GET", path)
         try:
-            response = requests.get(f"{self.base}{path}", headers=headers)
+            response = requests.get(f"{self.base}{path}", headers=headers, timeout=15)
             return response.json()
         except:
             return {"balance": 0}

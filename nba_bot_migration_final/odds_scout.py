@@ -44,7 +44,7 @@ class OddsScout:
         
         try:
             # MANDATORY TIMEOUT
-            response = requests.get(self.base_url, params=params, timeout=10)
+            response = requests.get(self.base_url, params=params, timeout=15)
             if response.status_code == 200:
                 data = response.json()
                 # Save to cache
@@ -74,7 +74,7 @@ class OddsScout:
         
         try:
             # We don't use the cache for targeted searches to ensure fresh data for specific trades
-            response = requests.get(f"{self.base_url}{sport_key}/odds", params=params, timeout=10)
+            response = requests.get(f"{self.base_url}{sport_key}/odds", params=params, timeout=15)
             if response.status_code == 200:
                 return response.json()
             else:

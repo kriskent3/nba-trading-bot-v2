@@ -6,7 +6,7 @@ import io
 DATA_URL = "https://raw.githubusercontent.com/NocturneBear/NBA-Data-2010-2024/main/regular_season_totals_2010_2024.csv"
 
 def get_data():
-    response = requests.get(DATA_URL)
+    response = requests.get(DATA_URL, timeout=15)
     return pd.read_csv(io.StringIO(response.text))
 
 def analyze_matchups(df):

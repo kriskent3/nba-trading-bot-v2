@@ -16,7 +16,7 @@ LOG_FILE = r"C:\Users\krisk\AppData\Local\hermes\logs\gateway.log"
 def get_weather():
     try:
         url = f"https://api.open-meteo.com/v1/forecast?latitude={WEATHER_LAT}&longitude={WEATHER_LON}&current_weather=true&temperature_unit=fahrenheit&daily=weathercode&timezone=auto"
-        response = requests.get(url, timeout=10)
+        response = requests.get(url, timeout=15)
         data = response.json()
         temp = data['current_weather']['temperature']
         windspeed = data['current_weather']['windspeed']
