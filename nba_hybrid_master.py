@@ -1,6 +1,7 @@
 import requests
 import json
 import time
+import pandas as pd
 import os
 import math
 import pytz
@@ -117,13 +118,14 @@ def reconcile_open_positions(kalshi_client):
         open_tickers = {pos.get("ticker") for pos in response.get("market_positions", []) if pos.get("total_cost", 0) != 0 or pos.get("resting_orders_count", 0) > 0}
         df = pd.read_csv(FORENSIC_V2)
         if "Outcome" not in df.columns: df["Outcome"] = "PENDING"
-        changed = 0
-        for idx, row in df.iterrows():
-            if str(row.get("Outcome", "")).strip().upper() == "PENDING":
-                if str(row.get("Ticker", "")).strip() not in open_tickers:
-                    df.at[idx, "Outcome"] = "MANUAL_EXIT"
-                    changed += 1
+        if "Ticker" not in df.columns: df["Ticker"] = ""
+
+        mask = (df["Outcome"].astype(str).str.strip().str.upper() == "PENDING") & \
+               (~df["Ticker"].astype(str).str.strip().isin(open_tickers))
+
+        changed = mask.sum()
         if changed > 0:
+            df.loc[mask, "Outcome"] = "MANUAL_EXIT"
             df.to_csv(FORENSIC_V2, index=False)
             print(f"[RECONCILE] Stamped {changed} positions as MANUAL_EXIT.")
     except Exception as e: print(f"[RECONCILE] Error: {e}")
