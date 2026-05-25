@@ -7,7 +7,7 @@ def get_performance_data():
     headers = client._get_headers('GET', '/portfolio/fills')
     
     # Get Fills (Max limit to catch all since April 24)
-    resp = requests.get(client.base_url + '/portfolio/fills', headers=headers, params={'limit': 1000})
+    resp = requests.get(client.base_url + '/portfolio/fills', headers=headers, params={'limit': 1000}, timeout=15)
     if resp.status_code != 200:
         return f"Error Fills: {resp.text}"
     fills = resp.json().get('fills', [])

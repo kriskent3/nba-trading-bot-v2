@@ -106,9 +106,7 @@ class _KalshiReader:
             p = {"limit": 1000}
             if cursor:
                 p["cursor"] = cursor
-            r = requests.get(f"{self.base_url}/portfolio/settlements",
-                             headers=self._headers("GET", "/portfolio/settlements"),
-                             params=p, timeout=15)
+            r = requests.get(f"{self.base_url}/portfolio/settlements", headers=self._headers("GET", "/portfolio/settlements"), params=p, timeout=15)
             r.raise_for_status()
             data = r.json()
             batch = data.get("settlements", [])

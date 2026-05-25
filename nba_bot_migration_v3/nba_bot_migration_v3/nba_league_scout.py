@@ -7,7 +7,7 @@ DATA_URL = "https://raw.githubusercontent.com/NocturneBear/NBA-Data-2010-2024/ma
 
 def get_league_data():
     print("Downloading 10-year League-Wide dataset...")
-    response = requests.get(DATA_URL)
+    response = requests.get(DATA_URL, timeout=15)
     return pd.read_csv(io.StringIO(response.text))
 
 def analyze_league_predictability(df):

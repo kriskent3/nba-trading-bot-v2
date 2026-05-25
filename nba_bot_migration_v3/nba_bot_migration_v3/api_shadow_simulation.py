@@ -81,9 +81,7 @@ class KalshiClient:
             p = dict(params or {}); p["limit"] = 1000
             if cursor:
                 p["cursor"] = cursor
-            r = requests.get(f"{self.base}{path}",
-                             headers=self._hdrs("GET", path),
-                             params=p, timeout=15)
+            r = requests.get(f"{self.base}{path}", headers=self._hdrs("GET", path), params=p, timeout=15)
             r.raise_for_status()
             data  = r.json()
             batch = data.get(list_key, [])
@@ -95,9 +93,7 @@ class KalshiClient:
 
     def get_balance(self):
         data = self._get_all.__func__  # not used here
-        r = requests.get(f"{self.base}/portfolio/balance",
-                         headers=self._hdrs("GET", "/portfolio/balance"),
-                         timeout=15)
+        r = requests.get(f"{self.base}/portfolio/balance", headers=self._hdrs("GET", "/portfolio/balance"), timeout=15)
         r.raise_for_status()
         raw = r.json().get("balance", 0)
         return float(raw) / 100.0
@@ -441,10 +437,7 @@ def main():
 
     balance = None
     try:
-        balance = requests.get(
-            f"{client.base}/portfolio/balance",
-            headers=client._hdrs("GET", "/portfolio/balance"),
-            timeout=10).json()
+        balance = requests.get(f"{client.base}/portfolio/balance", headers=client._hdrs("GET", "/portfolio/balance"), timeout=15).json()
         balance = float(balance.get("balance", 0)) / 100.0
         print(f"  💰 Live Portfolio Balance: ${balance:,.2f}")
     except Exception as e:

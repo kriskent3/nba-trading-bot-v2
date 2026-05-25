@@ -33,7 +33,7 @@ class OddsScoutV2(OddsScout):
         
         try:
             print(f"PARLAY-API: Fetching bulk odds from {self.base_url}...")
-            response = requests.get(self.base_url, params=params, timeout=5)
+            response = requests.get(self.base_url, params=params, timeout=15)
             if response.status_code == 200:
                 # ... (Standard processing logic from parent class)
                 # Note: parent.fetch_all_odds will use its own URL/key unless overridden here
