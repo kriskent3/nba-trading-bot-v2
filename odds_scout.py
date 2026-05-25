@@ -58,29 +58,4 @@ class OddsScout:
             print(f"!!! ERROR: Odds API Fetch Failed: {e}")
             return {}
 
-    def search_markets(self, sport_key, markets='h2h,spreads', regions='us'):
-        """
-        Targeted search for specific sport markets.
-        Example: search_markets('basketball_nba')
-        """
-        print(f"ODDS API: Searching for {sport_key} markets ({markets})...")
-        params = {
-            'apiKey': self.api_key,
-            'sport': sport_key,
-            'regions': regions,
-            'markets': markets,
-            'oddsFormat': 'decimal'
-        }
-        
-        try:
-            # We don't use the cache for targeted searches to ensure fresh data for specific trades
-            response = requests.get(f"{self.base_url}{sport_key}/odds", params=params, timeout=10)
-            if response.status_code == 200:
-                return response.json()
-            else:
-                print(f"!!! ERROR: Odds API targeted search failed ({response.status_code}). {response.text}")
-                return []
-        except Exception as e:
-            print(f"!!! ERROR: Odds API Targeted Search Exception: {e}")
-            return []
 
