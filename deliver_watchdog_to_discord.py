@@ -14,7 +14,7 @@ def send_to_discord(text):
     else:
         message = f"🚨 **Watchdog Monitor ALERT:**\n{text}"
     
-    response = requests.post(webhook_url, json={"content": message})
+    response = requests.post(webhook_url, json={"content": message}, timeout=15)
     return response.status_code, response.text
 
 if __name__ == "__main__":

@@ -9,7 +9,7 @@ TARGET_TEAMS = ["Miami Heat", "Los Angeles Lakers"]
 
 def download_data():
     print(f"Downloading 10-year NBA dataset from GitHub...")
-    response = requests.get(DATA_URL)
+    response = requests.get(DATA_URL, timeout=15)
     if response.status_code == 200:
         return pd.read_csv(io.StringIO(response.text))
     else:

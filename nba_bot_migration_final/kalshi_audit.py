@@ -11,7 +11,7 @@ def run_audit():
     # Since we want the last 48 hours:
     min_ts = int((datetime.now() - timedelta(days=2)).timestamp())
     headers = client._get_headers("GET", "/portfolio/fills")
-    resp = requests.get(f"{client.base_url}/portfolio/fills", headers=headers, params={"min_ts": min_ts})
+    resp = requests.get(f"{client.base_url}/portfolio/fills", headers=headers, params={"min_ts": min_ts}, timeout=15)
     
     if resp.status_code != 200:
         print(f"Failed to fetch fills: {resp.status_code} - {resp.text}")
@@ -66,7 +66,7 @@ def run_audit():
     # We compare order.price against fill.price
     print("\n--- SLIPPAGE & ERROR ANALYSIS ---")
     headers_ord = client._get_headers("GET", "/portfolio/orders")
-    resp_ord = requests.get(f"{client.base_url}/portfolio/orders", headers=headers_ord, params={"min_ts": min_ts})
+    resp_ord = requests.get(f"{client.base_url}/portfolio/orders", headers=headers_ord, params={"min_ts": min_ts}, timeout=15)
     if resp_ord.status_code == 200:
         orders = resp_ord.json().get('orders', [])
         rejected = 0

@@ -5,7 +5,7 @@ from nba_hybrid_master import KalshiClient
 def analyze_game_pnl(game_id):
     client = KalshiClient()
     headers = client._get_headers('GET', '/portfolio/fills')
-    resp = requests.get(client.base_url + '/portfolio/fills', headers=headers, params={'limit': 200})
+    resp = requests.get(client.base_url + '/portfolio/fills', headers=headers, params={'limit': 200}, timeout=15)
     if resp.status_code != 200:
         return f"Error: {resp.text}"
     

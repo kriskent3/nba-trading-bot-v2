@@ -6,7 +6,7 @@ def get_active_positions():
     client = KalshiClient()
     headers = client._get_headers('GET', '/portfolio/positions')
     # Use V2 endpoint
-    resp = requests.get(client.base_url + '/portfolio/positions', headers=headers)
+    resp = requests.get(client.base_url + '/portfolio/positions', headers=headers, timeout=15)
     if resp.status_code != 200:
         print(f"Error: {resp.status_code} - {resp.text}")
         return []

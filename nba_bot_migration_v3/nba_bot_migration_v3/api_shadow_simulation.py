@@ -444,7 +444,7 @@ def main():
         balance = requests.get(
             f"{client.base}/portfolio/balance",
             headers=client._hdrs("GET", "/portfolio/balance"),
-            timeout=10).json()
+            timeout=15).json()
         balance = float(balance.get("balance", 0)) / 100.0
         print(f"  💰 Live Portfolio Balance: ${balance:,.2f}")
     except Exception as e:
